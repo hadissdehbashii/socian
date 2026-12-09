@@ -1,0 +1,138 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+:root {
+  --ink: #1c1826;
+  --ink-2: #2b2438;
+  --ink-3: #3a3248;
+  --paper: #f3ead8;
+  --paper-2: #e7dcc4;
+  --rule: #cbbfa6;
+  --gilt: #c4a574;
+  --copy: #f4eee4;
+  --muted: #b7ae9f;
+  --danger: #b45a58;
+  --alpha: #6f8f6c;
+  --beta: #a45c62;
+  --gamma: #4a7c8c;
+  --delta: #8a7844;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-rule: var(--rule);
+  --color-gilt: var(--gilt);
+  --color-copy: var(--copy);
+  --color-muted: var(--muted);
+  --color-danger: var(--danger);
+  --color-alpha: var(--alpha);
+  --color-beta: var(--beta);
+  --color-gamma: var(--gamma);
+  --color-delta: var(--delta);
+  --font-serif: var(--font-fraunces);
+  --font-sans: var(--font-public);
+}
+
+html,
+body {
+  background: var(--ink);
+  color: var(--copy);
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-public), ui-sans-serif, system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+.font-serif {
+  font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--gilt);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #c4a57455;
+}
+
+.manuscript {
+  background: var(--paper);
+  color: #2c2418;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+.manuscript a {
+  color: #5a3d22;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.manuscript .prose {
+  --tw-prose-body: #3a3124;
+  --tw-prose-headings: #1c1826;
+  --tw-prose-links: #5a3d22;
+  --tw-prose-bold: #1c1826;
+  --tw-prose-quotes: #5a4a32;
+  --tw-prose-quote-borders: #c4a574;
+  font-size: 1.05rem;
+}
+
+.field {
+  width: 100%;
+  border-radius: 0.25rem;
+  border: 1px solid #cbbfa6;
+  background: #fffaf1;
+  padding: 0.65rem 0.8rem;
+  color: #1c1826;
+}
+
+.option-btn {
+  width: 100%;
+  text-align: left;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--ink-2);
+  padding: 1rem 1.1rem;
+  line-height: 1.5;
+  color: var(--copy);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.option-btn:hover,
+.option-btn:focus-visible {
+  border-color: var(--gilt);
+  background: var(--ink-3);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

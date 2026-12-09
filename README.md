@@ -1,58 +1,68 @@
-# Cursor agent skills
+# Socion
 
-Project-level [Agent Skills](https://cursor.com/docs/context/skills) for Cursor, installed from:
+A classical **Model A** Socionics workspace: an adaptive typing engine, a connected knowledge hub, and a directory of people explained by intertype relations — not a quiz site and not a dating app.
 
-- [anthropics/skills](https://github.com/anthropics/skills) (20 skills, including `frontend-design`)
-- [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) (9 skills, including `web-design-guidelines`)
-- [emilkowalski/skills](https://github.com/emilkowalski/skills) (22 skills, including `emil-design-eng`)
+Type is a hypothesis. Results arrive with alternatives, a confidence cap, and the evidence that moved them. The model is educational, not a diagnosis, and not a tool for hiring or medicine.
 
-Cursor loads them from `.agents/skills/`. They apply to this repo for everyone who clones it.
+## What you can do
 
-## Use in Cursor
+- Read original pages for the eight information elements, sixteen TIMs, Model A, quadras, and intertype relations.
+- Create an 18+ account and take a situational assessment (hidden IM-element scoring, adaptive discriminators).
+- Confirm or override a type on your profile; retakes do not silently overwrite a confirmed type.
+- Browse members by type and quadra and read the classical relation from you toward them.
+- Block, report, export your data, or anonymize the account.
 
-1. Open this folder in Cursor.
-2. Start a **new** Agent chat.
-3. Type `/` and pick a skill, or ask in plain language (Agent can attach a matching skill on its own).
+Feeds, DMs, communities, maps, and dating UI are intentionally absent.
 
-Examples:
+## Stack
 
-- `/frontend-design` — distinctive UI direction
-- `/web-design-guidelines` — accessibility and interface review
-- `/emil-design-eng` — component polish and interaction details
+pnpm workspace:
 
-Check **Customize → Skills** if a skill does not show up. Reload the window if you just cloned the repo.
+- `apps/web` — Next.js App Router
+- `apps/api` — NestJS REST (`/api/v1`), Swagger at `/api/docs`
+- `packages/domain` — TIM catalog, ITR matrix, question bank, scoring
+- `packages/types` — shared Zod contracts
 
-## Reinstall or update
+PostgreSQL via Docker Compose or a local server.
 
-From the repo root (Node.js 18+):
-
-```bash
-# Restore from skills-lock.json
-npx skills install -a cursor -y --copy
-
-# Update to latest from the three sources
-npx skills update -y
-```
-
-Install everything again from scratch:
+## Local setup
 
 ```bash
-npx skills add anthropics/skills --skill '*' -a cursor -y --copy
-npx skills add vercel-labs/agent-skills --skill '*' -a cursor -y --copy
-npx skills add emilkowalski/skills --skill '*' -a cursor -y --copy
+cp .env.example .env
+docker compose up -d postgres
+# Compose publishes Postgres on 5433. If you use that, set
+# DATABASE_URL=postgresql://socion:socion_dev@127.0.0.1:5433/socion
+pnpm install
+pnpm db:generate
+pnpm db:migrate
+pnpm --filter @socion/domain build
+pnpm dev
 ```
 
-`--skill '*'` selects every skill in the package. `-a cursor` installs for Cursor only (not `--all`, which would also target Claude Code, Codex, and other agents). `--copy` writes real files instead of symlinks so Cloud Agents can read them.
+- Web: [http://127.0.0.1:4317](http://127.0.0.1:4317)
+- API: [http://127.0.0.1:4318/api/v1/health](http://127.0.0.1:4318/api/v1/health)
 
-## Installed skills
+`pnpm start` runs a production-style pair (migrate, API, then Next) after `pnpm build`.
 
-Run `npx skills list -a cursor` for the current list. Highlights:
+## Demo members
 
-| Skill | Source | Use when |
-| --- | --- | --- |
-| `frontend-design` | Anthropic | Building or restyling UI |
-| `web-design-guidelines` | Vercel | Reviewing UI, a11y, UX |
-| `vercel-react-best-practices` | Vercel | React / Next.js performance |
-| `emil-design-eng` | Emil Kowalski | Component polish and motion taste |
-| `animate` | Emil Kowalski | Implementing web animation |
-| `review-animations` | Emil Kowalski | Critiquing motion |
+Sixteen sample profiles are seeded on API boot (`SEED_DEMO_PROFILES=true`). Password for all of them:
+
+`DemoPass123`
+
+Example: `nia_ile@demo.socion`.
+
+## Tests
+
+```bash
+pnpm test
+```
+
+Domain tests cover Model A completeness, ITR invariants, confidence cap, and synthetic scoring. API tests cover the age gate.
+
+## Theory notes
+
+- Identifiers: `ILE SEI ESE LII SLE IEI EIE LSI SEE ILI LIE ESI IEE SLI LSE EII`
+- Western lookalikes (`ENTp`) use **j/p for the rationality of the leading function**, which is not MBTI J/P.
+- Model A visual grid is inert | contact. Position numbers are not left-to-right.
+- Other schools (SHS, DCNH, Reinin as typing axes) are labeled variants and never enter scoring.

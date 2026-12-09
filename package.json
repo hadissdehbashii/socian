@@ -1,0 +1,28 @@
+{
+  "name": "socion",
+  "private": true,
+  "packageManager": "pnpm@10.33.4",
+  "scripts": {
+    "dev": "pnpm --filter @socion/domain build && concurrently -n api,web -c cyan,magenta \"pnpm --filter @socion/api start:dev\" \"pnpm --filter @socion/web dev\"",
+    "build": "pnpm --filter @socion/domain build && pnpm --filter @socion/types build && pnpm --filter @socion/api build && pnpm --filter @socion/web build",
+    "start": "node scripts/start-prod.mjs",
+    "db:migrate": "pnpm --filter @socion/api prisma:migrate",
+    "db:seed": "pnpm --filter @socion/api prisma:seed",
+    "db:generate": "pnpm --filter @socion/api prisma:generate",
+    "test": "pnpm --filter @socion/domain test && pnpm --filter @socion/api test",
+    "lint": "pnpm --filter @socion/web lint"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "typescript": "^5.9.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "argon2",
+      "esbuild",
+      "prisma"
+    ]
+  }
+}

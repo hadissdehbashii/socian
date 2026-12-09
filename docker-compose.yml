@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: socion
+      POSTGRES_PASSWORD: socion_dev
+      POSTGRES_DB: socion
+    ports:
+      - "5433:5432"
+    volumes:
+      - socion_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U socion"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  socion_pg:
