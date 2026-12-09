@@ -90,20 +90,22 @@ export const answerSchema = z.object({
   latencyMs: z.number().int().nonnegative().optional(),
 });
 
-const blank = (value: unknown) => (value === "" || value == null ? undefined : value);
+const emptyToUndef = z
+  .string()
+  .optional()
+  .transform((value) => (value == null || value === "" ? undefined : value));
 
 export const peopleQuerySchema = z.object({
-  type: z.preprocess(
-    blank,
+  type: emptyToUndef.pipe(
     z
       .string()
       .max(4)
       .regex(/^[A-Za-z]{3,4}$/)
       .optional(),
   ),
-  quadra: z.preprocess(blank, z.enum(["alpha", "beta", "gamma", "delta"]).optional()),
-  interest: z.preprocess(blank, z.string().max(40).optional()),
-  q: z.preprocess(blank, z.string().max(40).optional()),
+  quadra: emptyToUndef.pipe(z.enum(["alpha", "beta", "gamma", "delta"]).optional()),
+  interest: emptyToUndef.pipe(z.string().max(40).optional()),
+  q: emptyToUndef.pipe(z.string().max(40).optional()),
 });
 
 export const reportSchema = z.object({
