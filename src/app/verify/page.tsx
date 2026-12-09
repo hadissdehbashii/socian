@@ -1,16 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ApiError, api } from "@/lib/api";
 
-function VerifyForm() {
+export default function VerifyPage() {
   const router = useRouter();
-  const params = useSearchParams();
   const qc = useQueryClient();
-  const preset = params.get("token") ?? "";
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -18,12 +16,10 @@ function VerifyForm() {
     e.preventDefault();
     setError(null);
     setPending(true);
-    const form = new FormData(e.currentTarget);
-    const token = String(form.get("token") || "");
     try {
       await api("/auth/verify-email", {
         method: "POST",
-        body: JSON.stringify(token ? { token } : {}),
+        body: JSON.stringify({}),
       });
       await qc.invalidateQueries({ queryKey: ["me"] });
       router.push("/assessment");
@@ -36,29 +32,18 @@ function VerifyForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-8 space-y-4">
-      {preset ? (
-        <input type="hidden" name="token" defaultValue={preset} />
-      ) : null}
-      {error ? <p className="text-sm text-danger">{error}</p> : null}
-      <button type="submit" disabled={pending} className="btn btn-primary w-full disabled:opacity-60">
-        {pending ? "Verifying…" : "Confirm this browser"}
-      </button>
-    </form>
-  );
-}
-
-export default function VerifyPage() {
-  return (
     <div className="mx-auto max-w-md px-4 py-16">
-      <h1 className="font-serif text-4xl text-paper">Email verification</h1>
+      <h1 className="display text-4xl text-paper">Email verification</h1>
       <p className="mt-4 leading-7 text-muted">
-        Finish creating the account in this same browser, or open the confirmation link from your
-        inbox if mail is configured.
+        Finish creating the account in this same browser. Confirmation stays on this device; we do
+        not put a verify code in the address bar.
       </p>
-      <Suspense>
-        <VerifyForm />
-      </Suspense>
+      <form onSubmit={onSubmit} className="mt-8 space-y-4">
+        {error ? <p className="text-sm text-danger">{error}</p> : null}
+        <button type="submit" disabled={pending} className="btn btn-primary w-full disabled:opacity-60">
+          {pending ? "Verifying…" : "Confirm this browser"}
+        </button>
+      </form>
       <p className="mt-6 text-sm text-muted">
         Already verified?{" "}
         <Link href="/login" className="text-gilt">

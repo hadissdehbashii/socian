@@ -13,9 +13,9 @@ import { TypePortrait } from "@/components/type-people";
 function PeopleDirectory() {
   const router = useRouter();
   const params = useSearchParams();
-  const type = params.get("type") ?? "";
-  const quadra = params.get("quadra") ?? "";
-  const q = params.get("q") ?? "";
+  const type = (params.get("type") ?? "").slice(0, 4);
+  const quadra = (params.get("quadra") ?? "").slice(0, 8);
+  const q = (params.get("q") ?? "").slice(0, 40);
   const me = useQuery({ queryKey: ["me"], queryFn: fetchMe, retry: false });
 
   const people = useQuery({
@@ -69,7 +69,7 @@ function PeopleDirectory() {
         onSubmit={(e) => {
           e.preventDefault();
           const form = new FormData(e.currentTarget);
-          setFilter({ q: String(form.get("q") || "") });
+          setFilter({ q: String(form.get("q") || "").slice(0, 40) });
         }}
       >
         <select className="field" value={type} onChange={(e) => setFilter({ type: e.target.value, quadra: "" })}>
@@ -88,7 +88,13 @@ function PeopleDirectory() {
             </option>
           ))}
         </select>
-        <input className="field" name="q" defaultValue={q} placeholder="Search name or username" />
+        <input
+          className="field"
+          name="q"
+          defaultValue={q}
+          maxLength={40}
+          placeholder="Search name or username"
+        />
       </form>
       {people.isError ? (
         <p className="mt-8 text-danger">

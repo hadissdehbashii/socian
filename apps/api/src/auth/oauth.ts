@@ -114,7 +114,7 @@ export async function fetchOAuthProfile(provider: OAuthProvider, accessToken: st
       email_verified?: boolean;
       name?: string;
     };
-    if (!res.ok || !data.sub || !data.email || data.email_verified === false) {
+    if (!res.ok || !data.sub || !data.email || data.email_verified !== true) {
       throw new Error("google_profile");
     }
     return {
@@ -140,16 +140,22 @@ export async function fetchOAuthProfile(provider: OAuthProvider, accessToken: st
     },
   });
   const emails = (await emailsRes.json()) as Array<{ email: string; primary?: boolean; verified?: boolean }>;
-  const chosen =
-    (Array.isArray(emails) && emails.find((e) => e.primary && e.verified)) ||
-    (Array.isArray(emails) && emails.find((e) => e.verified)) ||
-    (user.email ? { email: user.email, verified: true } : null);
-  if (!chosen?.email) throw new Error("github_email");
+  const chosen = pickGithubVerifiedEmail(emailsRes.ok ? emails : null);
+  if (!chosen) throw new Error("github_email");
   return {
     providerAccountId: String(user.id),
-    email: chosen.email.trim().toLowerCase(),
-    name: (user.name || user.login || chosen.email.split("@")[0]).slice(0, 80),
+    email: chosen,
+    name: (user.name || user.login || chosen.split("@")[0]).slice(0, 80),
   };
+}
+
+export function pickGithubVerifiedEmail(
+  emails: Array<{ email?: string; primary?: boolean; verified?: boolean }> | null | undefined,
+) {
+  if (!Array.isArray(emails)) return null;
+  const verified = emails.filter((e) => e.verified === true && typeof e.email === "string" && e.email.includes("@"));
+  const chosen = verified.find((e) => e.primary) ?? verified[0];
+  return chosen?.email ? chosen.email.trim().toLowerCase() : null;
 }
 
 export function suggestUsername(email: string, name: string) {

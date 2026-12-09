@@ -8,6 +8,7 @@ import { ApiError, api } from "@/lib/api";
 
 type Pending = {
   pending: boolean;
+  kind?: "register" | "link";
   email?: string;
   displayName?: string;
   username?: string;
@@ -26,8 +27,13 @@ export default function OAuthCompletePage() {
   const [attested, setAttested] = useState(false);
 
   useEffect(() => {
-    if (pending.isSuccess && !pending.data.pending) {
+    if (!pending.isSuccess) return;
+    if (!pending.data.pending) {
       router.replace("/login?error=oauth_failed");
+      return;
+    }
+    if (pending.data.kind === "link") {
+      router.replace("/login/oauth-link");
     }
   }, [pending.isSuccess, pending.data, router]);
 
@@ -60,7 +66,7 @@ export default function OAuthCompletePage() {
   }
 
   const data = pending.data;
-  if (pending.isLoading || !data?.pending) {
+  if (pending.isLoading || !data?.pending || data.kind === "link") {
     return (
       <div className="mx-auto max-w-md px-4 py-16">
         <p className="text-muted">Checking that sign-in…</p>

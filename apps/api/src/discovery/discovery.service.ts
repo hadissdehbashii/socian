@@ -32,11 +32,13 @@ export class DiscoveryService {
     if (query.quadra && query.quadra in QUADRA_INFO) {
       where.typeCode = { in: QUADRA_INFO[query.quadra as keyof typeof QUADRA_INFO].types };
     }
-    if (query.interest) where.interests = { has: query.interest };
-    if (query.q) {
+    const interest = query.interest?.trim().slice(0, 40);
+    const q = query.q?.trim().slice(0, 40);
+    if (interest) where.interests = { has: interest };
+    if (q) {
       where.OR = [
-        { username: { contains: query.q, mode: "insensitive" } },
-        { displayName: { contains: query.q, mode: "insensitive" } },
+        { username: { contains: q, mode: "insensitive" } },
+        { displayName: { contains: q, mode: "insensitive" } },
       ];
     }
     const profiles = await this.prisma.profile.findMany({

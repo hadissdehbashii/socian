@@ -214,12 +214,12 @@ export class AuthService {
     if (!skipEmailVerification()) {
       const verificationToken = await this.issueEmailToken(user.id, "verify");
       this.setVerifyCookie(res, verificationToken);
-      const verifyUrl = authLink("/verify", verificationToken);
+      const verifyUrl = authLink("/verify");
       try {
         await sendAuthMail({
           to: email,
           subject: "Confirm your Socion email",
-          text: `Confirm your Socion account:\n${verifyUrl}\n\nIf you did not create this account, ignore this message.`,
+          text: `Confirm your Socion account in the same browser you used to sign up:\n${verifyUrl}\n\nIf you did not create this account, ignore this message.`,
         });
       } catch {
         // Same response whether mail is configured or not.
@@ -324,12 +324,12 @@ export class AuthService {
       return generic;
     }
     const resetToken = await this.issueEmailToken(user.id, "reset");
-    const resetUrl = authLink("/reset-password", resetToken);
+    const resetUrl = authLink("/reset-password");
     try {
       await sendAuthMail({
         to: user.email,
         subject: "Reset your Socion password",
-        text: `Reset your Socion password:\n${resetUrl}\n\nIf you did not ask for this, ignore this message.`,
+        text: `Open ${resetUrl} and enter this one-time code:\n\n${resetToken}\n\nIf you did not ask for this, ignore this message.`,
       });
     } catch {
       // Same generic response on mail failure.
@@ -429,21 +429,28 @@ export class AuthService {
         include: { profile: true },
       });
       if (byEmail && !byEmail.deletedAt && !byEmail.profile?.isDemo) {
-        await this.prisma.oAuthAccount.upsert({
-          where: { provider_providerAccountId: { provider, providerAccountId: profile.providerAccountId } },
-          update: { userId: byEmail.id },
-          create: { provider, providerAccountId: profile.providerAccountId, userId: byEmail.id },
-        });
-        if (!byEmail.emailVerifiedAt) {
-          await this.prisma.user.update({
-            where: { id: byEmail.id },
-            data: { emailVerifiedAt: new Date() },
-          });
-          byEmail.emailVerifiedAt = new Date();
+        const sessionUserId = this.sessionUserId(req);
+        if (sessionUserId === byEmail.id) {
+          await this.bindOAuthAccount(provider, profile.providerAccountId, byEmail.id);
+          await this.signInUser(byEmail, res, req.header("user-agent"));
+          res.clearCookie(OAUTH_STATE, this.cookieOpts());
+          res.redirect(`${origin}${next}`);
+          return;
         }
-        await this.signInUser(byEmail, res, req.header("user-agent"));
+        const pending = this.jwt.sign(
+          {
+            typ: "oauth_link",
+            provider,
+            providerAccountId: profile.providerAccountId,
+            email: profile.email,
+            name: profile.name,
+            next,
+          },
+          { expiresIn: "10m" },
+        );
+        res.cookie(OAUTH_PENDING, pending, { ...this.cookieOpts(), maxAge: OAUTH_MS });
         res.clearCookie(OAUTH_STATE, this.cookieOpts());
-        res.redirect(`${origin}${next}`);
+        res.redirect(`${origin}/login/oauth-link`);
         return;
       }
       const pending = this.jwt.sign(
@@ -465,6 +472,25 @@ export class AuthService {
     }
   }
 
+  private sessionUserId(req: Request) {
+    const token = req.cookies?.[ACCESS] as string | undefined;
+    if (!token) return null;
+    try {
+      const payload = this.jwt.verify(token) as { sub?: string };
+      return typeof payload.sub === "string" ? payload.sub : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private async bindOAuthAccount(provider: OAuthProvider, providerAccountId: string, userId: string) {
+    await this.prisma.oAuthAccount.upsert({
+      where: { provider_providerAccountId: { provider, providerAccountId } },
+      update: { userId },
+      create: { provider, providerAccountId, userId },
+    });
+  }
+
   oauthPending(req: Request) {
     const raw = req.cookies?.[OAUTH_PENDING] as string | undefined;
     if (!raw) return { pending: false as const };
@@ -475,11 +501,16 @@ export class AuthService {
         name?: string;
         provider?: OAuthProvider;
       };
-      if (parsed.typ !== "oauth_pending" || !parsed.email || !parsed.provider) {
+      if (
+        (parsed.typ !== "oauth_pending" && parsed.typ !== "oauth_link") ||
+        !parsed.email ||
+        !parsed.provider
+      ) {
         return { pending: false as const };
       }
       return {
         pending: true as const,
+        kind: parsed.typ === "oauth_link" ? ("link" as const) : ("register" as const),
         email: parsed.email,
         displayName: parsed.name || parsed.email.split("@")[0],
         username: suggestUsername(parsed.email, parsed.name || ""),
@@ -488,6 +519,54 @@ export class AuthService {
     } catch {
       return { pending: false as const };
     }
+  }
+
+  async linkOAuth(password: string, req: Request, res: Response, userAgent?: string) {
+    const raw = req.cookies?.[OAUTH_PENDING] as string | undefined;
+    if (!raw) throw new BadRequestException("Start with Google or GitHub first.");
+    let pending: {
+      typ?: string;
+      provider?: OAuthProvider;
+      providerAccountId?: string;
+      email?: string;
+      next?: string;
+    };
+    try {
+      pending = this.jwt.verify(raw) as typeof pending;
+    } catch {
+      throw new BadRequestException("Start with Google or GitHub first.");
+    }
+    if (
+      pending.typ !== "oauth_link" ||
+      !pending.provider ||
+      !pending.providerAccountId ||
+      !pending.email
+    ) {
+      throw new BadRequestException("Start with Google or GitHub first.");
+    }
+    const user = await this.prisma.user.findUnique({
+      where: { email: pending.email },
+      include: { profile: true },
+    });
+    if (!user || user.deletedAt || user.profile?.isDemo) {
+      throw new UnauthorizedException("Email or password is wrong.");
+    }
+    const ok = await argon2.verify(user.passwordHash, password);
+    if (!ok) throw new UnauthorizedException("Email or password is wrong.");
+    await this.bindOAuthAccount(pending.provider, pending.providerAccountId, user.id);
+    if (!user.emailVerifiedAt) {
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: { emailVerifiedAt: new Date() },
+      });
+      user.emailVerifiedAt = new Date();
+    }
+    await this.prisma.auditLog.create({
+      data: { userId: user.id, action: `oauth-link-${pending.provider}` },
+    });
+    const signed = await this.signInUser(user, res, userAgent);
+    res.clearCookie(OAUTH_PENDING, this.cookieOpts());
+    return { ...signed, next: safeNext(pending.next) };
   }
 
   async completeOAuth(

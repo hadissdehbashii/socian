@@ -5,6 +5,7 @@ import {
   forgotPasswordSchema,
   loginSchema,
   oauthCompleteSchema,
+  oauthLinkSchema,
   registerSchema,
   resetPasswordSchema,
   verifyEmailSchema,
@@ -116,5 +117,13 @@ export class AuthController {
   complete(@Body() body: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const input = parseBody(oauthCompleteSchema, body);
     return this.auth.completeOAuth(input, req, res, req.header("user-agent"));
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 8, ttl: 60000 } })
+  @Post("oauth/link")
+  link(@Body() body: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const input = parseBody(oauthLinkSchema, body);
+    return this.auth.linkOAuth(input.password, req, res, req.header("user-agent"));
   }
 }

@@ -3,10 +3,9 @@ function appOrigin() {
   return raw.split(",")[0].trim().replace(/\/$/, "");
 }
 
-export function authLink(path: string, token: string) {
+export function authLink(path: string) {
   const url = new URL(path, `${appOrigin()}/`);
-  url.searchParams.set("token", token);
-  return url.toString();
+  return `${url.origin}${url.pathname}`;
 }
 
 export async function sendAuthMail(input: {

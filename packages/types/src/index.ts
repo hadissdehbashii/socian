@@ -38,6 +38,10 @@ export const oauthCompleteSchema = z.object({
   dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
 
+export const oauthLinkSchema = z.object({
+  password: z.string().min(1).max(100),
+});
+
 export const privacyLevelSchema = z.enum(["public", "connections", "private"]);
 
 export const patchMeSchema = z.object({
@@ -86,11 +90,20 @@ export const answerSchema = z.object({
   latencyMs: z.number().int().nonnegative().optional(),
 });
 
+const blank = (value: unknown) => (value === "" || value == null ? undefined : value);
+
 export const peopleQuerySchema = z.object({
-  type: z.string().optional(),
-  quadra: z.enum(["alpha", "beta", "gamma", "delta"]).optional(),
-  interest: z.string().optional(),
-  q: z.string().optional(),
+  type: z.preprocess(
+    blank,
+    z
+      .string()
+      .max(4)
+      .regex(/^[A-Za-z]{3,4}$/)
+      .optional(),
+  ),
+  quadra: z.preprocess(blank, z.enum(["alpha", "beta", "gamma", "delta"]).optional()),
+  interest: z.preprocess(blank, z.string().max(40).optional()),
+  q: z.preprocess(blank, z.string().max(40).optional()),
 });
 
 export const reportSchema = z.object({
