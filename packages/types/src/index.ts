@@ -29,7 +29,7 @@ export const resetPasswordSchema = z.object({
 });
 
 export const verifyEmailSchema = z.object({
-  token: z.string().min(10),
+  token: z.string().max(200).optional(),
 });
 
 export const privacyLevelSchema = z.enum(["public", "connections", "private"]);

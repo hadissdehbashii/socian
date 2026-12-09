@@ -70,7 +70,7 @@ export default function ResetPasswordPage() {
   return (
     <div className="mx-auto max-w-md px-4 py-16">
       <h1 className="font-serif text-4xl text-paper">Choose a new password</h1>
-      <p className="mt-3 text-muted">Use the token from the reset request, then sign in again.</p>
+      <p className="mt-3 text-muted">Open the reset link from your inbox, then choose a new password.</p>
       <Suspense>
         <ResetForm />
       </Suspense>

@@ -64,7 +64,10 @@ export class AuthController {
   @Throttle({ default: { limit: 8, ttl: 60000 } })
   @Post("verify-email")
   verify(@Body() body: unknown, @Res({ passthrough: true }) res: Response, @Req() req: Request) {
-    const input = parseBody(verifyEmailSchema, body);
-    return this.auth.verifyEmail(input.token, res, req.header("user-agent"));
+    const input = parseBody(verifyEmailSchema, body ?? {});
+    const fromBody = input.token?.trim();
+    const token =
+      fromBody && fromBody.length >= 10 ? fromBody : (req.cookies?.socion_verify as string | undefined);
+    return this.auth.verifyEmail(token, res, req.header("user-agent"));
   }
 }

@@ -8,11 +8,13 @@ import { JwtService } from "@nestjs/jwt";
 import * as argon2 from "argon2";
 import { createHash, randomBytes } from "node:crypto";
 import type { Request, Response } from "express";
+import { authLink, sendAuthMail } from "../mail";
 import { PrismaService } from "../prisma/prisma.service";
 import { skipEmailVerification } from "./email-verify";
 
 const ACCESS = "socion_access";
 const REFRESH = "socion_refresh";
+const VERIFY = "socion_verify";
 const ACCESS_MS = 15 * 60 * 1000;
 const REFRESH_MS = 14 * 24 * 60 * 60 * 1000;
 const VERIFY_MS = 48 * 60 * 60 * 1000;
@@ -28,10 +30,6 @@ function yearsAgo(date: Date) {
   const m = now.getUTCMonth() - date.getUTCMonth();
   if (m < 0 || (m === 0 && now.getUTCDate() < date.getUTCDate())) age -= 1;
   return age;
-}
-
-function returnsMailToken() {
-  return !process.env.SMTP_URL;
 }
 
 @Injectable()
@@ -61,6 +59,11 @@ export class AuthService {
     const base = this.cookieOpts();
     res.clearCookie(ACCESS, base);
     res.clearCookie(REFRESH, base);
+    res.clearCookie(VERIFY, base);
+  }
+
+  private setVerifyCookie(res: Response, raw: string) {
+    res.cookie(VERIFY, raw, { ...this.cookieOpts(), maxAge: VERIFY_MS });
   }
 
   async revokeUserSessions(userId: string) {
@@ -114,10 +117,6 @@ export class AuthService {
         expiresAt: new Date(Date.now() + (kind === "verify" ? VERIFY_MS : RESET_MS)),
       },
     });
-    if (returnsMailToken()) {
-      // eslint-disable-next-line no-console
-      console.log(`[socion mail:${kind}] token issued for user ${userId}`);
-    }
     return raw;
   }
 
@@ -197,10 +196,20 @@ export class AuthService {
     });
     if (!skipEmailVerification()) {
       const verificationToken = await this.issueEmailToken(user.id, "verify");
+      this.setVerifyCookie(res, verificationToken);
+      const verifyUrl = authLink("/verify", verificationToken);
+      try {
+        await sendAuthMail({
+          to: email,
+          subject: "Confirm your Socion email",
+          text: `Confirm your Socion account:\n${verifyUrl}\n\nIf you did not create this account, ignore this message.`,
+        });
+      } catch {
+        // Same response whether mail is configured or not.
+      }
       return {
         user: this.publicUser(user),
         needsEmailVerification: true,
-        ...(returnsMailToken() ? { verificationToken } : {}),
       };
     }
     return { ...(await this.signInUser(user, res, userAgent)), needsEmailVerification: false };
@@ -265,7 +274,10 @@ export class AuthService {
     return { ok: true };
   }
 
-  async verifyEmail(token: string, res: Response, userAgent?: string) {
+  async verifyEmail(token: string | undefined, res: Response, userAgent?: string) {
+    if (!token) {
+      throw new BadRequestException("That link is invalid or expired.");
+    }
     const user = await this.consumeEmailToken(token, "verify");
     const verified = user.emailVerifiedAt
       ? user
@@ -277,27 +289,38 @@ export class AuthService {
     await this.prisma.auditLog.create({
       data: { userId: user.id, action: "verify-email" },
     });
-    return { ok: true, ...(await this.signInUser(verified, res, userAgent)) };
+    const signed = await this.signInUser(verified, res, userAgent);
+    res.clearCookie(VERIFY, this.cookieOpts());
+    return { ok: true, ...signed };
   }
 
   async forgotPassword(email: string) {
     const generic = {
       ok: true as const,
-      message: "If that account exists, use the reset token from this response to choose a new password.",
+      message: "If that account exists, we sent reset instructions to the inbox.",
     };
     const user = await this.prisma.user.findUnique({
       where: { email: email.trim().toLowerCase() },
       include: { profile: true },
     });
-    const dummy = randomBytes(32).toString("hex");
     if (!user || user.deletedAt || user.profile?.isDemo) {
-      return returnsMailToken() ? { ...generic, resetToken: dummy } : generic;
+      return generic;
     }
     const resetToken = await this.issueEmailToken(user.id, "reset");
+    const resetUrl = authLink("/reset-password", resetToken);
+    try {
+      await sendAuthMail({
+        to: user.email,
+        subject: "Reset your Socion password",
+        text: `Reset your Socion password:\n${resetUrl}\n\nIf you did not ask for this, ignore this message.`,
+      });
+    } catch {
+      // Same generic response on mail failure.
+    }
     await this.prisma.auditLog.create({
       data: { userId: user.id, action: "forgot-password" },
     });
-    return returnsMailToken() ? { ...generic, resetToken } : generic;
+    return generic;
   }
 
   async resetPassword(token: string, password: string, res: Response) {
