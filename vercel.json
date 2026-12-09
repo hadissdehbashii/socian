@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "pnpm install",
+  "buildCommand": "pnpm --filter @socion/domain build && pnpm --filter @socion/types build && pnpm --filter @socion/api build && next build"
+}

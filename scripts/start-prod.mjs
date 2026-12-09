@@ -57,7 +57,7 @@ await waitUntilListening(apiPort);
 
 const web = spawn(
   "pnpm",
-  ["--filter", "@socion/web", "exec", "next", "start", "--hostname", "0.0.0.0", "--port", String(webPort)],
+  ["exec", "next", "start", "--hostname", "0.0.0.0", "--port", String(webPort)],
   { stdio: "inherit", env: { ...process.env, PORT: String(webPort) } },
 );
 web.on("exit", (code) => {

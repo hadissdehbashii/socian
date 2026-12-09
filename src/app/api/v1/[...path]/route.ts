@@ -1,4 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 export const runtime = "nodejs";
 
@@ -38,8 +40,17 @@ async function proxy(req: NextRequest, path: string[]) {
   return out;
 }
 
+async function inProcess(req: NextRequest) {
+  const moduleUrl = pathToFileURL(join(process.cwd(), "apps/api/dist/http-app.js")).href;
+  const { handleNestWebRequest } = await import(moduleUrl);
+  return handleNestWebRequest(req);
+}
+
 async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
   const { path } = await ctx.params;
+  if (process.env.VERCEL === "1" || process.env.NEST_IN_PROCESS === "true") {
+    return inProcess(req);
+  }
   return proxy(req, path);
 }
 

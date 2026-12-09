@@ -18,7 +18,7 @@ Feeds, DMs, communities, maps, and dating UI are intentionally absent.
 
 pnpm workspace:
 
-- `apps/web` — Next.js App Router
+- Next.js App Router at the repo root (so the host detects a Next server, not a static `public` folder)
 - `apps/api` — NestJS REST (`/api/v1`)
 - `packages/domain` — TIM catalog, ITR matrix, question bank, scoring
 - `packages/types` — shared Zod contracts

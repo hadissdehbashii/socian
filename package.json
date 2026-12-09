@@ -3,17 +3,41 @@
   "private": true,
   "packageManager": "pnpm@10.33.4",
   "scripts": {
-    "dev": "pnpm --filter @socion/domain build && concurrently -n api,web -c cyan,magenta \"pnpm --filter @socion/api start:dev\" \"pnpm --filter @socion/web dev\"",
-    "build": "pnpm --filter @socion/domain build && pnpm --filter @socion/types build && pnpm --filter @socion/api build && pnpm --filter @socion/web build",
+    "dev": "pnpm --filter @socion/domain build && concurrently -n api,web -c cyan,magenta \"pnpm --filter @socion/api start:dev\" \"next dev -H 127.0.0.1 -p 4317\"",
+    "build": "pnpm --filter @socion/domain build && pnpm --filter @socion/types build && pnpm --filter @socion/api build && next build",
     "start": "node scripts/start-prod.mjs",
     "db:migrate": "pnpm --filter @socion/api prisma:migrate",
     "db:seed": "pnpm --filter @socion/api prisma:seed",
     "db:generate": "pnpm --filter @socion/api prisma:generate",
     "test": "pnpm --filter @socion/domain test && pnpm --filter @socion/api test",
-    "lint": "pnpm --filter @socion/web lint"
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@socion/domain": "workspace:*",
+    "@tanstack/react-query": "^5.90.12",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.561.0",
+    "next": "16.5.1",
+    "radix-ui": "^1.4.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.68.0",
+    "react-markdown": "^10.1.0",
+    "tailwind-merge": "^3.4.0",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "4.3.3",
+    "@tailwindcss/typography": "^0.5.19",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
     "concurrently": "^9.2.1",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
     "typescript": "^5.9.3"
   },
   "pnpm": {
