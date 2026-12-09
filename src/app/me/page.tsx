@@ -2,21 +2,27 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { fetchMe } from "@/lib/me";
 import { QUADRA_COLOR } from "@/lib/quadra";
 import { TIMS, type TimCode } from "@socion/domain";
-import { TypePerson } from "@/components/type-people";
+import { TypePortrait } from "@/components/type-people";
 
 export default function MePage() {
   const router = useRouter();
   const qc = useQueryClient();
   const me = useQuery({ queryKey: ["me"], queryFn: fetchMe, retry: false });
 
+  useEffect(() => {
+    if (me.isError) {
+      router.replace("/login?next=/me");
+    }
+  }, [me.isError, router]);
+
   if (me.isError) {
-    router.replace("/login?next=/me");
-    return null;
+    return <p className="px-4 py-16 text-muted">Redirecting to sign in…</p>;
   }
   if (!me.data) {
     return (
@@ -38,12 +44,11 @@ export default function MePage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
-      <p className="text-xs uppercase tracking-[0.2em] text-gilt">Your profile</p>
-      <h1 className="mt-2 font-serif text-4xl text-paper">{d.displayName}</h1>
+      <h1 className="display text-4xl text-paper">{d.displayName}</h1>
       <p className="text-muted">@{d.username}</p>
       {tim ? (
         <div className="mt-6 flex items-center gap-4">
-          <TypePerson code={tim.code} talking className="h-32 w-24 shrink-0" />
+          <TypePortrait code={tim.code} className="h-32 w-24 shrink-0" />
           <p className="flex flex-col gap-1">
             <span className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full" style={{ background: QUADRA_COLOR[tim.quadra] }} />

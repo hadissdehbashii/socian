@@ -19,8 +19,7 @@ const glows = ["#c94531", "#2a6f62", "#c56026", "#8b8f3d"];
 export default function ExploreIndex() {
   return (
     <article className="relative mx-auto max-w-3xl px-4 py-12">
-      <p className="text-xs font-extrabold uppercase tracking-[0.24em] text-ice">Knowledge hub</p>
-      <h1 className="mt-2 text-4xl text-paper sm:text-5xl">Walk the map</h1>
+      <h1 className="display text-4xl text-paper sm:text-5xl">The theory hub</h1>
       <p className="mt-4 leading-7 text-muted">
         Classical Model A, after Aushra Augusta. Other schools (SHS, DCNH, Reinin as typing axes)
         are noted as variants, not scored.
@@ -29,7 +28,7 @@ export default function ExploreIndex() {
         <TypeTalk a="ILE" b="SEI" />
         <p className="mt-2 text-center text-sm text-muted">ILE and SEI — duals in conversation</p>
       </div>
-      <ol className="mt-10 space-y-4">
+      <ol className="stagger-in mt-10 space-y-4">
         {chapters.map((c, i) => (
           <li key={c.href}>
             <Link
@@ -37,8 +36,7 @@ export default function ExploreIndex() {
               className="cave-card block"
               style={{ ["--cave-glow" as string]: glows[i % glows.length] }}
             >
-              <span className="level-pill">Level {String(i + 1).padStart(2, "0")}</span>
-              <h2 className="mt-3 text-2xl text-paper">{c.title}</h2>
+              <h2 className="text-2xl text-paper">{c.title}</h2>
               <p className="mt-2 text-muted">{c.body}</p>
             </Link>
           </li>

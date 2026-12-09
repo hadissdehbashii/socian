@@ -23,7 +23,7 @@ export default function RelationsIndex() {
                 {info.name}
               </Link>
               {!info.symmetric ? (
-                <span className="ml-2 text-xs uppercase tracking-wider text-gilt">asymmetric</span>
+                <span className="ml-2 text-sm font-semibold text-gilt">asymmetric</span>
               ) : null}
               <p className="mt-2 text-muted">{info.summary}</p>
             </li>

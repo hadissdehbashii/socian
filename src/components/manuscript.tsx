@@ -11,8 +11,8 @@ export function Manuscript({
 }) {
   return (
     <article className="manuscript mx-auto my-10 max-w-3xl px-6 py-10 sm:px-12">
-      {kicker ? <p className="text-xs uppercase tracking-[0.2em] text-ice">{kicker}</p> : null}
-      <h1 className="text-4xl leading-tight">{title}</h1>
+      {kicker ? <p className="text-sm font-semibold text-ice">{kicker}</p> : null}
+      <h1 className="display text-4xl">{title}</h1>
       <div className="prose prose-stone mt-6 max-w-none">{children}</div>
     </article>
   );

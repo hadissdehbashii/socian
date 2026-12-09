@@ -38,7 +38,7 @@ export function CompareForm({ a, b }: { a: TimCode; b: TimCode }) {
         })}
       </div>
       <div className="mt-8 border border-gilt/30 bg-ink-2 p-5">
-        <p className="text-xs uppercase tracking-wider text-gilt">{rel.name}</p>
+        <p className="text-sm font-semibold text-gilt">{rel.name}</p>
         <p className="mt-2 font-serif text-2xl text-paper">
           {a} toward {b}
         </p>

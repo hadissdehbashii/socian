@@ -9,8 +9,7 @@ export const metadata: Metadata = { title: "Model A" };
 export default function ModelAPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
-      <p className="text-xs uppercase tracking-[0.2em] text-gilt">Classical theory</p>
-      <h1 className="mt-2 font-serif text-4xl text-paper">Model A</h1>
+      <h1 className="display text-4xl text-paper">Model A</h1>
       <p className="mt-4 max-w-2xl leading-7 text-muted">
         Augusta placed eight information elements into eight functional roles. A type of information
         metabolism is one legal placement of those roles — not a list of adjectives.

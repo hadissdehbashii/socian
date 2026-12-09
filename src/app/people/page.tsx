@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, startTransition, ViewTransition } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { QUADRAS, TIM_CODES, type TimCode } from "@socion/domain";
 import { ApiError, api } from "@/lib/api";
 import { fetchMe, type Person } from "@/lib/me";
 import { QUADRA_COLOR } from "@/lib/quadra";
-import { TypePerson } from "@/components/type-people";
+import { TypePortrait } from "@/components/type-people";
 
 function PeopleDirectory() {
   const router = useRouter();
@@ -52,13 +52,14 @@ function PeopleDirectory() {
       if (v) sp.set(k, v);
       else sp.delete(k);
     }
-    router.replace(`/people?${sp.toString()}`);
+    startTransition(() => {
+      router.replace(`/people?${sp.toString()}`);
+    });
   }
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
-      <p className="text-xs font-extrabold uppercase tracking-[0.24em] text-ice">Directory</p>
-      <h1 className="mt-2 text-4xl text-paper sm:text-5xl">Other travelers</h1>
+      <h1 className="display text-4xl text-paper sm:text-5xl">People</h1>
       <p className="mt-3 max-w-2xl text-muted">
         Browse members by type and quadra. Relations are classical information interaction — not a
         match score. Romance intent is stored but hidden in this release.
@@ -97,15 +98,16 @@ function PeopleDirectory() {
       <ul className="mt-10 grid gap-6 sm:grid-cols-2">
         {(people.data ?? []).map((p) => (
           <li key={p.username}>
+            <ViewTransition>
             <Link
               href={`/people/${p.username}`}
-              className="cave-card flex items-start gap-3 hover:text-gilt"
+              className="cave-card flex items-start gap-3"
               style={{
                 ["--cave-glow" as string]: p.typeMeta ? QUADRA_COLOR[p.typeMeta.quadra] : "#c56026",
               }}
             >
               {p.typeCode && TIM_CODES.includes(p.typeCode as TimCode) ? (
-                <TypePerson code={p.typeCode as TimCode} talking delay="0.4s" className="h-24 w-16 shrink-0" />
+                <TypePortrait code={p.typeCode as TimCode} className="h-24 w-16 shrink-0" />
               ) : null}
               <span className="min-w-0">
               <p className="text-2xl text-paper">{p.displayName}</p>
@@ -122,6 +124,7 @@ function PeopleDirectory() {
               <p className="mt-2 line-clamp-3 text-sm text-muted">{p.bio}</p>
               </span>
             </Link>
+            </ViewTransition>
           </li>
         ))}
       </ul>

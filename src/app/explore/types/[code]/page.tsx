@@ -38,10 +38,10 @@ export default async function TypePage({ params }: { params: Promise<{ code: str
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
-      <p className="text-xs uppercase tracking-[0.2em] text-gilt">
+      <p className="text-sm font-semibold text-gilt">
         {tim.quadra} · {tim.temperament} · {tim.club}
       </p>
-      <h1 className="mt-2 font-serif text-5xl text-paper">
+      <h1 className="mt-2 display text-5xl text-paper">
         {tim.code}{" "}
         <span className="text-3xl text-muted">
           {tim.western} · {tim.name}
@@ -129,7 +129,7 @@ export default async function TypePage({ params }: { params: Promise<{ code: str
               href={`/explore/types/${other.toLowerCase()}`}
               className="border border-white/10 p-4 hover:border-gilt"
             >
-              <p className="text-xs uppercase tracking-wider text-muted">{label}</p>
+              <p className="text-sm font-semibold text-muted">{label}</p>
               <p className="mt-1 font-serif text-2xl text-paper">
                 {other}{" "}
                 <span className="text-base text-muted">{TIMS[other as TimCode].western}</span>

@@ -104,13 +104,13 @@ export default function AssessmentSessionPage({
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-12">
-      <p className="text-xs uppercase tracking-[0.2em] text-gilt">
+      <p className="text-sm font-semibold text-gilt">
         Item {view.asked + (view.question ? 1 : 0)} · situational
       </p>
-      <div className="mt-3 h-1 bg-white/10">
+      <div className="mt-3 h-1 overflow-hidden rounded-full bg-paper/10">
         <div
-          className="h-full bg-gilt transition-[width] duration-300"
-          style={{ width: `${Math.min(100, (view.asked / 28) * 100)}%` }}
+          className="h-full origin-left bg-gilt transition-transform duration-200 ease-out"
+          style={{ transform: `scaleX(${Math.min(1, view.asked / 28)})` }}
         />
       </div>
       {view.question ? (

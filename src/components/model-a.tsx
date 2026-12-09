@@ -33,7 +33,7 @@ export function ModelADiagram({
               disabled={!interactive}
               onClick={() => setOpen(position)}
               className={cn(
-                "min-h-24 rounded-2xl border p-3 text-left transition-[background-color,transform,box-shadow] duration-200",
+                "min-h-24 rounded-2xl border p-3 text-left transition-[background-color,transform,box-shadow] duration-150 ease-out active:scale-[0.98]",
                 meta.valued ? "border-ice/30 bg-ink-2" : "border-white/5 bg-ink/80",
                 selected ? "bg-ink-3" : "",
               )}
@@ -45,7 +45,7 @@ export function ModelADiagram({
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-serif text-2xl text-paper">{element}</span>
-                <span className="text-[11px] uppercase tracking-wider text-muted">{meta.name}</span>
+                <span className="text-[11px] font-semibold text-muted">{meta.name}</span>
               </div>
               <p className="mt-2 text-[11px] leading-snug text-muted">
                 {meta.strong ? "strong" : "weak"} · {meta.valued ? "valued" : "unvalued"} ·{" "}

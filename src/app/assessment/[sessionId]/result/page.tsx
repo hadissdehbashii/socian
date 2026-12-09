@@ -73,8 +73,8 @@ export default function ResultPage({ params }: { params: Promise<{ sessionId: st
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
-      <p className="text-xs uppercase tracking-[0.2em] text-gilt">Working hypothesis</p>
-      <h1 className="mt-2 font-serif text-5xl text-paper">
+      <p className="text-sm font-semibold text-gilt">Working hypothesis</p>
+      <h1 className="mt-2 display text-5xl text-paper">
         {tim.code}{" "}
         <span className="text-2xl text-muted">
           {tim.western} · {tim.name}

@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import { TIMS, TIM_CODES, type TimCode } from "@socion/domain";
 
 type Hair = "short" | "long" | "bun" | "curly" | "fade" | "pony" | "crop" | "wave";
@@ -86,7 +87,18 @@ function Hairdo({ look, cx, cy }: { look: Look; cx: number; cy: number }) {
   }
 }
 
-function Arms({ pose, shirt, accent }: { pose: Pose; shirt: string; accent: string }) {
+function Arms({
+  pose,
+  shirt,
+  accent,
+  talking,
+}: {
+  pose: Pose;
+  shirt: string;
+  accent: string;
+  talking?: boolean;
+}) {
+  const armClass = talking ? "talk-arm" : undefined;
   if (pose === "point") {
     return (
       <>
@@ -100,7 +112,7 @@ function Arms({ pose, shirt, accent }: { pose: Pose; shirt: string; accent: stri
   if (pose === "wave") {
     return (
       <>
-        <path className="talk-arm" d="M100 108 C124 90 128 62 118 48" fill="none" stroke={STROKE} strokeWidth="8" strokeLinecap="round" />
+        <path className={armClass} d="M100 108 C124 90 128 62 118 48" fill="none" stroke={STROKE} strokeWidth="8" strokeLinecap="round" />
         <circle cx="116" cy="42" r="7" fill="#F1C7A3" stroke={STROKE} strokeWidth="3" />
         <path d="M40 112 C26 130 30 152 44 160" fill="none" stroke={STROKE} strokeWidth="8" strokeLinecap="round" />
       </>
@@ -109,7 +121,7 @@ function Arms({ pose, shirt, accent }: { pose: Pose; shirt: string; accent: stri
   if (pose === "talk") {
     return (
       <>
-        <path className="talk-arm" d="M42 110 C24 100 22 78 34 70" fill="none" stroke={STROKE} strokeWidth="8" strokeLinecap="round" />
+        <path className={armClass} d="M42 110 C24 100 22 78 34 70" fill="none" stroke={STROKE} strokeWidth="8" strokeLinecap="round" />
         <circle cx="36" cy="64" r="7" fill="#F1C7A3" stroke={STROKE} strokeWidth="3" />
         <rect x="54" y="118" width="22" height="28" rx="4" fill={accent} stroke={STROKE} strokeWidth="3" />
         <path d="M100 114 C112 132 108 150 94 158" fill="none" stroke={STROKE} strokeWidth="8" strokeLinecap="round" />
@@ -180,7 +192,7 @@ export function TypePerson({
         <ellipse cx="70" cy="198" rx="34" ry="7" fill={STROKE} opacity="0.12" />
         <path d="M44 168 C44 188 50 198 70 198 C90 198 96 188 96 168" fill={look.shirt} stroke={STROKE} strokeWidth="3" />
         <path d="M40 108 C40 86 52 78 70 78 C88 78 100 86 100 108 L96 168 C90 176 50 176 44 168Z" fill={look.shirt} stroke={STROKE} strokeWidth="3.2" />
-        <Arms pose={look.pose} shirt={look.accent} accent={look.hair} />
+        <Arms pose={look.pose} shirt={look.accent} accent={look.hair} talking={talking} />
         <circle cx={cx} cy={cy} r="24" fill={look.skin} stroke={STROKE} strokeWidth="3.2" />
         <Hairdo look={look} cx={cx} cy={cy} />
         <circle cx={cx - 6} cy={cy + 2} r="2.4" fill={STROKE} />
@@ -240,7 +252,7 @@ const CROWD: { code: TimCode; x: number; y: number; flip?: boolean; delay: strin
 
 export function TalkingCrowd({ className = "h-auto w-full" }: { className?: string }) {
   return (
-    <div className={`relative min-h-[16rem] ${className}`} aria-label="Types talking with each other">
+    <div className={`relative ${className}`} aria-label="Types talking with each other">
       {CROWD.map((p) => (
         <div
           key={p.code}
@@ -250,8 +262,37 @@ export function TalkingCrowd({ className = "h-auto w-full" }: { className?: stri
           <TypePerson code={p.code} talking flip={p.flip} delay={p.delay} className="h-auto w-full" />
         </div>
       ))}
-      <div className="h-[18rem] sm:h-[20rem]" />
+      <div className="h-[15.5rem] sm:h-[17rem]" />
     </div>
+  );
+}
+
+export function TypePortrait({
+  code,
+  talking = false,
+  flip = false,
+  delay = "0s",
+  className = "h-44 w-32",
+  labeled = false,
+}: {
+  code: TimCode;
+  talking?: boolean;
+  flip?: boolean;
+  delay?: string;
+  className?: string;
+  labeled?: boolean;
+}) {
+  return (
+    <ViewTransition name={`tim-${code}`} share="morph" default="none">
+      <TypePerson
+        code={code}
+        talking={talking}
+        flip={flip}
+        delay={delay}
+        className={className}
+        labeled={labeled}
+      />
+    </ViewTransition>
   );
 }
 
@@ -266,8 +307,8 @@ export function TypeTalk({
 }) {
   return (
     <div className={className ?? "flex items-end justify-center gap-2 sm:gap-6"}>
-      <TypePerson code={a} talking delay="0s" className="h-48 w-36 sm:h-56 sm:w-40" labeled />
-      <TypePerson code={b} talking flip delay="2s" className="h-48 w-36 sm:h-56 sm:w-40" labeled />
+      <TypePortrait code={a} talking delay="0s" className="h-48 w-36 sm:h-56 sm:w-40" labeled />
+      <TypePortrait code={b} talking flip delay="2s" className="h-48 w-36 sm:h-56 sm:w-40" labeled />
     </div>
   );
 }

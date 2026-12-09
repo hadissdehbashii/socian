@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { RELATION_COPY, TIM_CODES, type RelationKind, type TimCode } from "@socion/domain";
 import { ApiError, api } from "@/lib/api";
 import { fetchMe, type Person } from "@/lib/me";
 import { QUADRA_COLOR } from "@/lib/quadra";
-import { TypePerson } from "@/components/type-people";
+import { TypePortrait } from "@/components/type-people";
 
 type RelationPayload =
   | {
@@ -43,9 +43,14 @@ export default function PersonPage({ params }: { params: Promise<{ username: str
     enabled: Boolean(me.data && person.data),
   });
 
+  useEffect(() => {
+    if (me.isError) {
+      router.replace(`/login?next=/people/${username}`);
+    }
+  }, [me.isError, router, username]);
+
   if (me.isError) {
-    router.replace(`/login?next=/people/${username}`);
-    return null;
+    return <p className="px-4 py-16 text-muted">Redirecting to sign in…</p>;
   }
   if (person.isError) {
     return (
@@ -78,12 +83,10 @@ export default function PersonPage({ params }: { params: Promise<{ username: str
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
-      <p className="text-xs uppercase tracking-[0.2em] text-gilt">
-        {p.isDemo ? "Sample member" : "Member"}
-      </p>
+      <p className="text-sm font-semibold text-gilt">{p.isDemo ? "Sample member" : "Member"}</p>
       <div className="mt-4 flex items-start gap-4">
         {p.typeCode && TIM_CODES.includes(p.typeCode as TimCode) ? (
-          <TypePerson code={p.typeCode as TimCode} talking className="h-32 w-24 shrink-0" />
+          <TypePortrait code={p.typeCode as TimCode} className="h-32 w-24 shrink-0" />
         ) : null}
         <div>
       <h1 className="font-serif text-4xl text-paper">{p.displayName}</h1>
@@ -116,7 +119,7 @@ export default function PersonPage({ params }: { params: Promise<{ username: str
         <h2 className="font-serif text-2xl text-paper">Intertype reading</h2>
         {rel && rel.available ? (
           <>
-            <p className="mt-2 text-xs uppercase tracking-wider text-gilt">{rel.relation.name}</p>
+            <p className="mt-2 text-sm font-semibold text-gilt">{rel.relation.name}</p>
             <p className="mt-2 text-muted">
               From {rel.from} toward {rel.to}. {rel.relation.summary}
             </p>
