@@ -1,6 +1,8 @@
-import { Body, Controller, Delete, Get, Patch, Post } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Patch, Post, Res } from "@nestjs/common";
+import type { Response } from "express";
 import { patchMeSchema, patchPrivacySchema } from "@socion/types";
 import { AssessmentService } from "../assessment/assessment.service";
+import { AuthService } from "../auth/auth.service";
 import { CurrentUser, type AuthUser } from "../auth/current-user";
 import { parseBody } from "../common/parse-body";
 import { MeService } from "./me.service";
@@ -10,6 +12,7 @@ export class MeController {
   constructor(
     private readonly me: MeService,
     private readonly assessments: AssessmentService,
+    private readonly auth: AuthService,
   ) {}
 
   @Get()
@@ -38,7 +41,9 @@ export class MeController {
   }
 
   @Delete()
-  remove(@CurrentUser() user: AuthUser) {
-    return this.me.deleteAccount(user.id);
+  async remove(@CurrentUser() user: AuthUser, @Res({ passthrough: true }) res: Response) {
+    const result = await this.me.deleteAccount(user.id);
+    this.auth.clearAuthCookies(res);
+    return result;
   }
 }

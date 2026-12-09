@@ -78,25 +78,36 @@ export class MeService {
   }
 
   async deleteAccount(userId: string) {
-    await this.prisma.user.update({
-      where: { id: userId },
-      data: {
-        deletedAt: new Date(),
-        email: `deleted-${userId}@invalid.local`,
-        passwordHash: "deleted",
-      },
-    });
-    await this.prisma.profile.update({
-      where: { userId },
-      data: {
-        displayName: "Deleted member",
-        bio: "",
-        typeCode: null,
-        interests: [],
-        languages: [],
-        intentions: [],
-      },
-    });
+    const now = new Date();
+    await this.prisma.$transaction([
+      this.prisma.session.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: now },
+      }),
+      this.prisma.emailToken.updateMany({
+        where: { userId, usedAt: null },
+        data: { usedAt: now },
+      }),
+      this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          deletedAt: now,
+          email: `deleted-${userId}@invalid.local`,
+          passwordHash: "deleted",
+        },
+      }),
+      this.prisma.profile.update({
+        where: { userId },
+        data: {
+          displayName: "Deleted member",
+          bio: "",
+          typeCode: null,
+          interests: [],
+          languages: [],
+          intentions: [],
+        },
+      }),
+    ]);
     return { ok: true };
   }
 }

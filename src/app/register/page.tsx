@@ -23,18 +23,28 @@ export default function RegisterPage() {
     setPending(true);
     const form = new FormData(e.currentTarget);
     try {
-      const created = await api<{ needsEmailVerification?: boolean }>("/auth/register", {
-        method: "POST",
-        body: JSON.stringify({
-          email: String(form.get("email") || ""),
-          password: String(form.get("password") || ""),
-          username: String(form.get("username") || ""),
-          displayName: String(form.get("displayName") || ""),
-          dateOfBirth: String(form.get("dateOfBirth") || ""),
-        }),
-      });
+      const created = await api<{ needsEmailVerification?: boolean; verificationToken?: string }>(
+        "/auth/register",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            email: String(form.get("email") || ""),
+            password: String(form.get("password") || ""),
+            username: String(form.get("username") || ""),
+            displayName: String(form.get("displayName") || ""),
+            dateOfBirth: String(form.get("dateOfBirth") || ""),
+          }),
+        },
+      );
       await qc.invalidateQueries({ queryKey: ["me"] });
-      router.push(created.needsEmailVerification ? "/verify" : "/assessment");
+      if (created.needsEmailVerification) {
+        const token = created.verificationToken
+          ? `?token=${encodeURIComponent(created.verificationToken)}`
+          : "";
+        router.push(`/verify${token}`);
+      } else {
+        router.push("/assessment");
+      }
       router.refresh();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not create the account.");

@@ -6,6 +6,7 @@ import {
   loginSchema,
   registerSchema,
   resetPasswordSchema,
+  verifyEmailSchema,
 } from "@socion/types";
 import { AuthService } from "./auth.service";
 import { Public } from "./public.decorator";
@@ -44,29 +45,26 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 8, ttl: 60000 } })
   @Post("forgot-password")
   forgot(@Body() body: unknown) {
-    parseBody(forgotPasswordSchema, body);
-    return {
-      ok: true,
-      message:
-        "If that account exists, a reset path would be emailed. Local/demo mode does not send mail.",
-    };
+    const input = parseBody(forgotPasswordSchema, body);
+    return this.auth.forgotPassword(input.email);
   }
 
   @Public()
+  @Throttle({ default: { limit: 8, ttl: 60000 } })
   @Post("reset-password")
-  reset(@Body() body: unknown) {
-    parseBody(resetPasswordSchema, body);
-    return { ok: false, message: "Password reset email is not configured in this environment." };
+  reset(@Body() body: unknown, @Res({ passthrough: true }) res: Response) {
+    const input = parseBody(resetPasswordSchema, body);
+    return this.auth.resetPassword(input.token, input.password, res);
   }
 
   @Public()
+  @Throttle({ default: { limit: 8, ttl: 60000 } })
   @Post("verify-email")
-  verify() {
-    return {
-      ok: false,
-      message: "Email verification requires a token from a configured mail provider.",
-    };
+  verify(@Body() body: unknown, @Res({ passthrough: true }) res: Response, @Req() req: Request) {
+    const input = parseBody(verifyEmailSchema, body);
+    return this.auth.verifyEmail(input.token, res, req.header("user-agent"));
   }
 }
