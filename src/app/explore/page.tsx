@@ -13,21 +13,29 @@ const chapters = [
   { href: "/explore/compare", title: "Compare types", body: "Set two TIMs beside each other." },
 ];
 
+const glows = ["#c084fc", "#7ad4ff", "#ffb45a", "#5ee9b5"];
+
 export default function ExploreIndex() {
   return (
-    <article className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="font-serif text-4xl text-paper">Knowledge hub</h1>
+    <article className="relative mx-auto max-w-3xl px-4 py-12">
+      <p className="text-xs font-extrabold uppercase tracking-[0.24em] text-ice">Knowledge hub</p>
+      <h1 className="mt-2 text-4xl text-paper sm:text-5xl">Walk the map</h1>
       <p className="mt-4 leading-7 text-muted">
         Classical Model A, after Aushra Augusta. Other schools (SHS, DCNH, Reinin as typing axes)
         are noted as variants, not scored.
       </p>
-      <ol className="mt-10 space-y-6">
-        {chapters.map((c) => (
-          <li key={c.href} className="border-t border-white/10 pt-6">
-            <Link href={c.href} className="font-serif text-2xl text-paper hover:text-gilt">
-              {c.title}
+      <ol className="mt-10 space-y-4">
+        {chapters.map((c, i) => (
+          <li key={c.href}>
+            <Link
+              href={c.href}
+              className="cave-card block"
+              style={{ ["--cave-glow" as string]: glows[i % glows.length] }}
+            >
+              <span className="level-pill">Level {String(i + 1).padStart(2, "0")}</span>
+              <h2 className="mt-3 text-2xl text-paper">{c.title}</h2>
+              <p className="mt-2 text-muted">{c.body}</p>
             </Link>
-            <p className="mt-2 text-muted">{c.body}</p>
           </li>
         ))}
       </ol>

@@ -18,7 +18,7 @@ export function ModelADiagram({
   return (
     <div className="grid gap-3 sm:grid-cols-[1fr_14rem]">
       <div
-        className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-gilt/40 bg-gilt/30"
+        className="grid grid-cols-2 gap-2"
         role="group"
         aria-label={`Model A for ${tim.code}`}
       >
@@ -33,15 +33,19 @@ export function ModelADiagram({
               disabled={!interactive}
               onClick={() => setOpen(position)}
               className={cn(
-                "min-h-24 p-3 text-left transition-[background-color,transform] duration-200",
-                meta.valued ? "bg-ink-2" : "bg-ink",
+                "min-h-24 rounded-2xl border p-3 text-left transition-[background-color,transform,box-shadow] duration-200",
+                meta.valued ? "border-ice/30 bg-ink-2" : "border-white/5 bg-ink/80",
                 selected ? "bg-ink-3" : "",
               )}
-              style={{ boxShadow: selected ? `inset 3px 0 0 ${QUADRA_COLOR[tim.quadra]}` : undefined }}
+              style={{
+                boxShadow: selected
+                  ? `inset 3px 0 0 ${QUADRA_COLOR[tim.quadra]}, 0 0 22px ${QUADRA_COLOR[tim.quadra]}55`
+                  : undefined,
+              }}
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-serif text-2xl text-paper">{element}</span>
-                <span className="text-[11px] text-muted">{meta.name}</span>
+                <span className="text-[11px] uppercase tracking-wider text-muted">{meta.name}</span>
               </div>
               <p className="mt-2 text-[11px] leading-snug text-muted">
                 {meta.strong ? "strong" : "weak"} · {meta.valued ? "valued" : "unvalued"} ·{" "}
@@ -52,7 +56,7 @@ export function ModelADiagram({
         })}
       </div>
       {open ? (
-        <aside className="border border-white/10 bg-ink-2 p-4 text-sm leading-relaxed text-muted">
+        <aside className="cave-card text-sm leading-relaxed text-muted">
           <p className="font-serif text-lg text-paper">
             {TIMS[type].modelA[open - 1]} · {MODEL_A_POSITIONS[open - 1].name}
           </p>

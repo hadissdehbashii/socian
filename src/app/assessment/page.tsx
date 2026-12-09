@@ -43,7 +43,7 @@ export default function AssessmentGate() {
   if (me.error) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16">
-        <h1 className="font-serif text-4xl text-paper">A careful typing, not a costume</h1>
+        <h1 className="text-4xl text-paper">A careful typing, not a costume</h1>
         <p className="mt-4 leading-7 text-muted">
           Twenty-odd situational items. Hidden IM-element scoring. Adaptive follow-ups when two
           types are still fighting. Results arrive with alternatives, a confidence cap, and the
@@ -53,10 +53,10 @@ export default function AssessmentGate() {
           You need an account, and you must be 18 or older. Type is a hypothesis you can change.
         </p>
         <div className="mt-8 flex gap-3">
-          <Link href="/register" className="rounded-full bg-paper px-5 py-3 text-ink">
+          <Link href="/register" className="btn btn-primary">
             Create an account
           </Link>
-          <Link href="/login?next=/assessment" className="rounded-full border border-white/20 px-5 py-3">
+          <Link href="/login?next=/assessment" className="btn btn-ghost">
             Sign in
           </Link>
         </div>
@@ -66,7 +66,7 @@ export default function AssessmentGate() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-16">
-      <h1 className="font-serif text-4xl text-paper">Assessment</h1>
+      <h1 className="text-4xl text-paper">Assessment</h1>
       <p className="mt-4 leading-7 text-muted">
         Answer from how you actually attend to a situation, not from a type you already like. There
         are no Ne/Fe labels on the options. A full pass is about twenty items; we stop early if the
@@ -83,7 +83,7 @@ export default function AssessmentGate() {
         type="button"
         onClick={start}
         disabled={pending}
-        className="mt-8 rounded-full bg-paper px-6 py-3 text-ink hover:bg-paper-2 disabled:opacity-60"
+        className="btn btn-primary mt-8 disabled:opacity-60"
       >
         {pending ? "Opening session…" : "Begin or resume"}
       </button>

@@ -45,7 +45,7 @@ export default function RegisterPage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-16">
-      <h1 className="font-serif text-4xl text-paper">Join Socion</h1>
+      <h1 className="text-4xl text-paper">Join Socion</h1>
       <p className="mt-3 text-muted">
         Accounts are for adults. We ask for a date of birth and reject anyone under 18 — dating is
         on the long-term map, so the floor is 18 from day one.
@@ -84,7 +84,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded-full bg-paper py-3 text-ink hover:bg-paper-2 disabled:opacity-60"
+          className="btn btn-primary w-full disabled:opacity-60"
         >
           {pending ? "Creating…" : "Create account and start assessment"}
         </button>

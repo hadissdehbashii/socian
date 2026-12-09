@@ -51,7 +51,7 @@ function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-full bg-paper py-3 text-ink hover:bg-paper-2 disabled:opacity-60"
+        className="btn btn-primary w-full disabled:opacity-60"
       >
         {pending ? "Signing in…" : "Sign in"}
       </button>
@@ -62,7 +62,7 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <div className="mx-auto max-w-md px-4 py-16">
-      <h1 className="font-serif text-4xl text-paper">Sign in</h1>
+      <h1 className="text-4xl text-paper">Sign in</h1>
       <p className="mt-3 text-muted">
         New here?{" "}
         <Link href="/register" className="text-gilt">

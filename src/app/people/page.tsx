@@ -33,12 +33,12 @@ function PeopleDirectory() {
   if (me.isError) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16">
-        <h1 className="font-serif text-4xl text-paper">People</h1>
+        <h1 className="text-4xl text-paper">People</h1>
         <p className="mt-4 text-muted">
           The directory is for members. Sign in to browse types and read the intertype relation
           from your profile to theirs.
         </p>
-        <Link href="/login?next=/people" className="mt-6 inline-block rounded-full bg-paper px-5 py-3 text-ink">
+        <Link href="/login?next=/people" className="btn btn-primary mt-6">
           Sign in
         </Link>
       </div>
@@ -56,7 +56,8 @@ function PeopleDirectory() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
-      <h1 className="font-serif text-4xl text-paper">People</h1>
+      <p className="text-xs font-extrabold uppercase tracking-[0.24em] text-ice">Directory</p>
+      <h1 className="mt-2 text-4xl text-paper sm:text-5xl">Other travelers</h1>
       <p className="mt-3 max-w-2xl text-muted">
         Browse members by type and quadra. Relations are classical information interaction — not a
         match score. Romance intent is stored but hidden in this release.
@@ -94,9 +95,15 @@ function PeopleDirectory() {
       ) : null}
       <ul className="mt-10 grid gap-6 sm:grid-cols-2">
         {(people.data ?? []).map((p) => (
-          <li key={p.username} className="border-t border-white/10 pt-4">
-            <Link href={`/people/${p.username}`} className="block hover:text-gilt">
-              <p className="font-serif text-2xl text-paper">{p.displayName}</p>
+          <li key={p.username}>
+            <Link
+              href={`/people/${p.username}`}
+              className="cave-card block hover:text-gilt"
+              style={{
+                ["--cave-glow" as string]: p.typeMeta ? QUADRA_COLOR[p.typeMeta.quadra] : "#7ad4ff",
+              }}
+            >
+              <p className="text-2xl text-paper">{p.displayName}</p>
               <p className="text-sm text-muted">@{p.username}{p.isDemo ? " · sample member" : ""}</p>
               {p.typeMeta ? (
                 <p className="mt-2 flex items-center gap-2 text-sm">
