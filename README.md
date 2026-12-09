@@ -44,6 +44,19 @@ pnpm dev
 
 `pnpm start` runs a production-style pair (migrate, API, then Next) after `pnpm build`.
 
+## Google and GitHub sign-in
+
+Optional. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, and `GITHUB_CLIENT_SECRET`. Callback URLs:
+
+- `{WEB_ORIGIN}/api/v1/auth/google/callback`
+- `{WEB_ORIGIN}/api/v1/auth/github/callback`
+
+Without those values, Continue with Google / GitHub stay off and email sign-in still works. New social accounts still confirm they are 18+.
+
+## MCP server
+
+`packages/mcp` is a local stdio server for the TIM catalog (`socion_list_tims`, `socion_get_tim`, `socion_relation`). See `packages/mcp/README.md`.
+
 ## Sample directory members
 
 Optional sample profiles (`SEED_DEMO_PROFILES=true`, set `false` to skip) fill the people

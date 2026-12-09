@@ -32,6 +32,12 @@ export const verifyEmailSchema = z.object({
   token: z.string().max(200).optional(),
 });
 
+export const oauthCompleteSchema = z.object({
+  username: usernameSchema,
+  displayName: z.string().min(1).max(80),
+  dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+
 export const privacyLevelSchema = z.enum(["public", "connections", "private"]);
 
 export const patchMeSchema = z.object({

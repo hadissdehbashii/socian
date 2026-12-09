@@ -17,6 +17,8 @@ async function proxy(req: NextRequest, path: string[]) {
   if (site) headers.set("sec-fetch-site", site);
   const origin = req.headers.get("origin") || req.nextUrl.origin;
   headers.set("origin", origin);
+  headers.set("x-forwarded-host", req.nextUrl.host);
+  headers.set("x-forwarded-proto", req.nextUrl.protocol.replace(":", ""));
 
   const body =
     req.method === "GET" || req.method === "HEAD" ? undefined : Buffer.from(await req.arrayBuffer());
@@ -28,16 +30,18 @@ async function proxy(req: NextRequest, path: string[]) {
     redirect: "manual",
   });
 
-  const out = new NextResponse(await res.arrayBuffer(), {
-    status: res.status,
-    headers: {
-      "content-type": res.headers.get("content-type") || "application/json",
-    },
-  });
+  const outHeaders = new Headers();
+  const responseType = res.headers.get("content-type");
+  if (responseType) outHeaders.set("content-type", responseType);
+  const location = res.headers.get("location");
+  if (location) outHeaders.set("location", location);
   for (const cookieHeader of res.headers.getSetCookie()) {
-    out.headers.append("set-cookie", cookieHeader);
+    outHeaders.append("set-cookie", cookieHeader);
   }
-  return out;
+  return new NextResponse(await res.arrayBuffer(), {
+    status: res.status,
+    headers: outHeaders,
+  });
 }
 
 async function inProcess(req: NextRequest) {

@@ -5,8 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ApiError, api } from "@/lib/api";
+import { SocialAuth } from "@/components/social-auth";
 
-function LoginForm() {
+function LoginPanel() {
   const router = useRouter();
   const params = useSearchParams();
   const qc = useQueryClient();
@@ -38,7 +39,10 @@ function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-8 space-y-4">
+    <>
+      <SocialAuth next={next} />
+      <p className="mt-6 text-center text-sm text-muted">or use email</p>
+    <form onSubmit={onSubmit} className="mt-4 space-y-4">
       <label className="block text-sm text-muted">
         Email
         <input className="field mt-1" name="email" type="email" required autoComplete="email" />
@@ -56,6 +60,7 @@ function LoginForm() {
         {pending ? "Signing in…" : "Sign in"}
       </button>
     </form>
+    </>
   );
 }
 
@@ -71,7 +76,7 @@ export default function LoginPage() {
         . Sample directory members cannot sign in.
       </p>
       <Suspense>
-        <LoginForm />
+        <LoginPanel />
       </Suspense>
       <p className="mt-6 text-sm">
         <Link href="/forgot-password" className="text-muted hover:text-paper">

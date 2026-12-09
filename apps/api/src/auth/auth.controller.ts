@@ -1,9 +1,10 @@
-import { Body, Controller, Post, Req, Res } from "@nestjs/common";
+import { Body, Controller, Get, Post, Req, Res } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
 import type { Request, Response } from "express";
 import {
   forgotPasswordSchema,
   loginSchema,
+  oauthCompleteSchema,
   registerSchema,
   resetPasswordSchema,
   verifyEmailSchema,
@@ -69,5 +70,51 @@ export class AuthController {
     const token =
       fromBody && fromBody.length >= 10 ? fromBody : (req.cookies?.socion_verify as string | undefined);
     return this.auth.verifyEmail(token, res, req.header("user-agent"));
+  }
+
+  @Public()
+  @Get("oauth/providers")
+  providers() {
+    return this.auth.oauthStatus();
+  }
+
+  @Public()
+  @Get("oauth/pending")
+  pending(@Req() req: Request) {
+    return this.auth.oauthPending(req);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 8, ttl: 60000 } })
+  @Get("google")
+  google(@Req() req: Request, @Res() res: Response) {
+    return this.auth.startOAuth("google", req, res);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 8, ttl: 60000 } })
+  @Get("github")
+  github(@Req() req: Request, @Res() res: Response) {
+    return this.auth.startOAuth("github", req, res);
+  }
+
+  @Public()
+  @Get("google/callback")
+  googleCallback(@Req() req: Request, @Res() res: Response) {
+    return this.auth.oauthCallback("google", req, res);
+  }
+
+  @Public()
+  @Get("github/callback")
+  githubCallback(@Req() req: Request, @Res() res: Response) {
+    return this.auth.oauthCallback("github", req, res);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 8, ttl: 60000 } })
+  @Post("oauth/complete")
+  complete(@Body() body: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const input = parseBody(oauthCompleteSchema, body);
+    return this.auth.completeOAuth(input, req, res, req.header("user-agent"));
   }
 }

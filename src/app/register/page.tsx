@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ApiError, api } from "@/lib/api";
+import { SocialAuth } from "@/components/social-auth";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -50,7 +51,11 @@ export default function RegisterPage() {
         Accounts are for adults. We ask for a date of birth and reject anyone under 18 — dating is
         on the long-term map, so the floor is 18 from day one.
       </p>
-      <form onSubmit={onSubmit} className="mt-8 space-y-4">
+      <Suspense>
+        <SocialAuth next="/assessment" />
+      </Suspense>
+      <p className="mt-6 text-center text-sm text-muted">or use email</p>
+      <form onSubmit={onSubmit} className="mt-4 space-y-4">
         <label className="block text-sm text-muted">
           Display name
           <input className="field mt-1" name="displayName" required minLength={1} maxLength={80} />
