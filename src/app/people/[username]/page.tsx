@@ -4,10 +4,11 @@ import Link from "next/link";
 import { use, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { RELATION_COPY, type RelationKind } from "@socion/domain";
+import { RELATION_COPY, TIM_CODES, type RelationKind, type TimCode } from "@socion/domain";
 import { ApiError, api } from "@/lib/api";
 import { fetchMe, type Person } from "@/lib/me";
 import { QUADRA_COLOR } from "@/lib/quadra";
+import { TypePerson } from "@/components/type-people";
 
 type RelationPayload =
   | {
@@ -80,7 +81,12 @@ export default function PersonPage({ params }: { params: Promise<{ username: str
       <p className="text-xs uppercase tracking-[0.2em] text-gilt">
         {p.isDemo ? "Sample member" : "Member"}
       </p>
-      <h1 className="mt-2 font-serif text-4xl text-paper">{p.displayName}</h1>
+      <div className="mt-4 flex items-start gap-4">
+        {p.typeCode && TIM_CODES.includes(p.typeCode as TimCode) ? (
+          <TypePerson code={p.typeCode as TimCode} talking className="h-32 w-24 shrink-0" />
+        ) : null}
+        <div>
+      <h1 className="font-serif text-4xl text-paper">{p.displayName}</h1>
       <p className="text-muted">@{p.username}</p>
       {p.typeMeta ? (
         <p className="mt-4 flex items-center gap-2">
@@ -92,6 +98,8 @@ export default function PersonPage({ params }: { params: Promise<{ username: str
       ) : (
         <p className="mt-4 text-muted">Type is private or unset.</p>
       )}
+        </div>
+      </div>
       <p className="mt-6 leading-7 text-muted">{p.bio || "No public bio."}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         {p.interests.map((i) => (

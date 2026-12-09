@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ELEMENT_INFO, QUADRA_INFO, TIM_LIST } from "@socion/domain";
+import { TypeTalk } from "@/components/type-people";
 
 const chapters = [
   { href: "/explore/introduction", title: "Introduction", body: "What classical Socionics claims, and what it does not." },
@@ -13,7 +14,7 @@ const chapters = [
   { href: "/explore/compare", title: "Compare types", body: "Set two TIMs beside each other." },
 ];
 
-const glows = ["#c084fc", "#7ad4ff", "#ffb45a", "#5ee9b5"];
+const glows = ["#c94531", "#2a6f62", "#c56026", "#8b8f3d"];
 
 export default function ExploreIndex() {
   return (
@@ -24,6 +25,10 @@ export default function ExploreIndex() {
         Classical Model A, after Aushra Augusta. Other schools (SHS, DCNH, Reinin as typing axes)
         are noted as variants, not scored.
       </p>
+      <div className="mt-8 cave-card">
+        <TypeTalk a="ILE" b="SEI" />
+        <p className="mt-2 text-center text-sm text-muted">ILE and SEI — duals in conversation</p>
+      </div>
       <ol className="mt-10 space-y-4">
         {chapters.map((c, i) => (
           <li key={c.href}>

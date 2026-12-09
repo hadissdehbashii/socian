@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import { fetchMe } from "@/lib/me";
 import { QUADRA_COLOR } from "@/lib/quadra";
 import { TIMS, type TimCode } from "@socion/domain";
+import { TypePerson } from "@/components/type-people";
 
 export default function MePage() {
   const router = useRouter();
@@ -41,13 +42,18 @@ export default function MePage() {
       <h1 className="mt-2 font-serif text-4xl text-paper">{d.displayName}</h1>
       <p className="text-muted">@{d.username}</p>
       {tim ? (
-        <p className="mt-4 flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full" style={{ background: QUADRA_COLOR[tim.quadra] }} />
-          <Link href={`/explore/types/${tim.code.toLowerCase()}`} className="font-serif text-2xl text-paper">
-            {tim.code} · {tim.western}
-          </Link>
-          <span className="text-sm text-muted">({d.typeSource})</span>
-        </p>
+        <div className="mt-6 flex items-center gap-4">
+          <TypePerson code={tim.code} talking className="h-32 w-24 shrink-0" />
+          <p className="flex flex-col gap-1">
+            <span className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full" style={{ background: QUADRA_COLOR[tim.quadra] }} />
+              <Link href={`/explore/types/${tim.code.toLowerCase()}`} className="font-serif text-2xl text-paper">
+                {tim.code} · {tim.western}
+              </Link>
+            </span>
+            <span className="text-sm text-muted">({d.typeSource})</span>
+          </p>
+        </div>
       ) : (
         <p className="mt-4 text-muted">
           No type on the profile yet.{" "}

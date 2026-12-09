@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ModelADiagram } from "@/components/model-a";
-import { ExplorerPortal, JOURNEY, NightDecor, PathDots, WORLD_LEVELS } from "@/components/adventure";
+import { JOURNEY, NightDecor, PathDots, WORLD_LEVELS } from "@/components/adventure";
+import { TalkingCrowd } from "@/components/type-people";
 
 export default function HomePage() {
   return (
@@ -32,8 +33,9 @@ export default function HomePage() {
             is a hypothesis you can change.
           </p>
         </div>
-        <div className="relative overflow-hidden rounded-[2rem]">
-          <ExplorerPortal />
+        <div className="relative">
+          <TalkingCrowd />
+          <p className="mt-2 text-center text-sm text-muted">Types mid-conversation</p>
         </div>
       </section>
 

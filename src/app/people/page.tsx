@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { QUADRAS, TIM_CODES } from "@socion/domain";
+import { QUADRAS, TIM_CODES, type TimCode } from "@socion/domain";
 import { ApiError, api } from "@/lib/api";
 import { fetchMe, type Person } from "@/lib/me";
 import { QUADRA_COLOR } from "@/lib/quadra";
+import { TypePerson } from "@/components/type-people";
 
 function PeopleDirectory() {
   const router = useRouter();
@@ -98,11 +99,15 @@ function PeopleDirectory() {
           <li key={p.username}>
             <Link
               href={`/people/${p.username}`}
-              className="cave-card block hover:text-gilt"
+              className="cave-card flex items-start gap-3 hover:text-gilt"
               style={{
-                ["--cave-glow" as string]: p.typeMeta ? QUADRA_COLOR[p.typeMeta.quadra] : "#7ad4ff",
+                ["--cave-glow" as string]: p.typeMeta ? QUADRA_COLOR[p.typeMeta.quadra] : "#c56026",
               }}
             >
+              {p.typeCode && TIM_CODES.includes(p.typeCode as TimCode) ? (
+                <TypePerson code={p.typeCode as TimCode} talking delay="0.4s" className="h-24 w-16 shrink-0" />
+              ) : null}
+              <span className="min-w-0">
               <p className="text-2xl text-paper">{p.displayName}</p>
               <p className="text-sm text-muted">@{p.username}{p.isDemo ? " · sample member" : ""}</p>
               {p.typeMeta ? (
@@ -115,6 +120,7 @@ function PeopleDirectory() {
                 <p className="mt-2 text-sm text-muted">Type hidden or unset</p>
               )}
               <p className="mt-2 line-clamp-3 text-sm text-muted">{p.bio}</p>
+              </span>
             </Link>
           </li>
         ))}

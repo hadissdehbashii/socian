@@ -15,6 +15,7 @@ import {
 import { ModelADiagram } from "@/components/model-a";
 import { Disclaimer } from "@/components/disclaimer";
 import { QUADRA_COLOR } from "@/lib/quadra";
+import { TypeTalk } from "@/components/type-people";
 
 export function generateStaticParams() {
   return TIM_CODES.map((code) => ({ code: code.toLowerCase() }));
@@ -47,6 +48,12 @@ export default async function TypePage({ params }: { params: Promise<{ code: str
         </span>
       </h1>
       <p className="mt-2 text-muted">Classical nickname: {tim.nickname}</p>
+      <div className="mt-8 cave-card">
+        <p className="text-center text-sm text-muted">
+          {tim.code} talking with dual {dual}
+        </p>
+        <TypeTalk a={tim.code} b={dual} className="mt-2 flex items-end justify-center gap-2 sm:gap-8" />
+      </div>
       <p className="mt-6 max-w-2xl text-lg leading-8 text-muted">{tim.summary}</p>
       <p className="mt-4 text-sm text-muted">
         j/p here is the rationality of the leading function ({tim.jungian.rationality}). It is not

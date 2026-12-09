@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { TIMS, type TimCode } from "@socion/domain";
+import { TIMS, dualOf, type TimCode } from "@socion/domain";
+import { TypeTalk } from "@/components/type-people";
 import { ApiError, api } from "@/lib/api";
 import { ModelADiagram } from "@/components/model-a";
 import { Disclaimer } from "@/components/disclaimer";
@@ -79,6 +80,9 @@ export default function ResultPage({ params }: { params: Promise<{ sessionId: st
           {tim.western} · {tim.name}
         </span>
       </h1>
+      <div className="mt-8 cave-card">
+        <TypeTalk a={tim.code} b={dualOf(tim.code)} />
+      </div>
       <p className="mt-4 text-lg text-muted">{tim.summary}</p>
       <p className="mt-3 text-sm text-gilt">
         Displayed confidence {Math.round(result.displayConfidence * 100)}% — capped so we never show

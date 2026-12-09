@@ -24,7 +24,7 @@ export function SiteHeader() {
 
   return (
     <header
-      className="sticky top-0 z-40 border-b border-ice/10 bg-ink/70 backdrop-blur-md"
+      className="sticky top-0 z-40 border-b-2 border-[#73352b]/20 bg-ink/85 backdrop-blur-md"
       style={{ viewTransitionName: "site-header" }}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
