@@ -45,8 +45,8 @@ export default function PrivacyPage() {
     <div className="mx-auto max-w-xl px-4 py-12">
       <h1 className="font-serif text-3xl text-paper">Privacy</h1>
       <p className="mt-3 text-sm text-muted">
-        Assessment answers stay private. “Connections” behaves like public until follows exist.
-        Directory browsing is the point of this release, so type defaults to public.
+        Assessment answers stay private. “Connections” is visible only to people you follow (or who
+        follow you). Favorite elements stay on your own profile.
       </p>
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
         {FIELDS.map((field) => (

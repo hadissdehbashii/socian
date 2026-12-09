@@ -64,6 +64,9 @@ export class AuthController {
   @Public()
   @Post("verify-email")
   verify() {
-    return { ok: true, message: "Email verification is skipped unless SMTP is configured." };
+    return {
+      ok: false,
+      message: "Email verification requires a token from a configured mail provider.",
+    };
   }
 }

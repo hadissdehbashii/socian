@@ -2,12 +2,7 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { QUADRA_INFO, TIMS, relationOf, type TimCode } from "@socion/domain";
 import { Prisma, type PrivacyLevel } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
-
-function visible<T>(value: T, level: PrivacyLevel, isOwner: boolean): T | null {
-  if (isOwner) return value;
-  if (level === "private") return null;
-  return value;
-}
+import { fieldVisible } from "./privacy";
 
 @Injectable()
 export class DiscoveryService {
@@ -51,7 +46,13 @@ export class DiscoveryService {
       take: 60,
     });
     const viewer = await this.prisma.profile.findUnique({ where: { userId: viewerId } });
-    return profiles.map((p) => this.project(p, viewer?.typeCode ?? null, p.userId === viewerId));
+    const connected = await this.connectedUserIds(viewerId);
+    return profiles.map((p) =>
+      this.project(p, viewer?.typeCode ?? null, {
+        isOwner: p.userId === viewerId,
+        isConnection: connected.has(p.userId),
+      }),
+    );
   }
 
   async one(viewerId: string, username: string) {
@@ -63,7 +64,11 @@ export class DiscoveryService {
     if (!profile || profile.user.deletedAt) throw new NotFoundException("No member with that name.");
     if (blocked.has(profile.userId)) throw new NotFoundException("No member with that name.");
     const viewer = await this.prisma.profile.findUnique({ where: { userId: viewerId } });
-    return this.project(profile, viewer?.typeCode ?? null, profile.userId === viewerId);
+    const connected = await this.connectedUserIds(viewerId);
+    return this.project(profile, viewer?.typeCode ?? null, {
+      isOwner: profile.userId === viewerId,
+      isConnection: connected.has(profile.userId),
+    });
   }
 
   async relation(viewerId: string, username: string) {
@@ -88,6 +93,18 @@ export class DiscoveryService {
     };
   }
 
+  private async connectedUserIds(viewerId: string) {
+    const rows = await this.prisma.follow.findMany({
+      where: { OR: [{ followerId: viewerId }, { followingId: viewerId }] },
+      select: { followerId: true, followingId: true },
+    });
+    const ids = new Set<string>();
+    for (const row of rows) {
+      ids.add(row.followerId === viewerId ? row.followingId : row.followerId);
+    }
+    return ids;
+  }
+
   private project(
     p: {
       username: string;
@@ -110,24 +127,24 @@ export class DiscoveryService {
       } | null;
     },
     viewerType: string | null,
-    isOwner: boolean,
+    access: { isOwner: boolean; isConnection: boolean },
   ) {
     const priv = p.privacy;
-    const typeCode = visible(p.typeCode, priv?.type ?? "public", isOwner);
+    const typeCode = fieldVisible(p.typeCode, priv?.type ?? "public", access);
     const tim = typeCode && TIMS[typeCode as TimCode] ? TIMS[typeCode as TimCode] : null;
-    const intentions = visible(
+    const intentions = fieldVisible(
       p.intentions.filter((i) => i !== "romance"),
       priv?.intentions ?? "public",
-      isOwner,
+      access,
     );
     return {
       username: p.username,
       displayName: p.displayName,
       isDemo: p.isDemo,
-      isOwner,
-      bio: visible(p.bio, priv?.bio ?? "public", isOwner),
+      isOwner: access.isOwner,
+      bio: fieldVisible(p.bio, priv?.bio ?? "public", access),
       typeCode,
-      typeSource: isOwner ? p.typeSource : undefined,
+      typeSource: access.isOwner ? p.typeSource : undefined,
       typeMeta: tim
         ? {
             name: tim.name,
@@ -138,10 +155,10 @@ export class DiscoveryService {
             creative: tim.creative,
           }
         : null,
-      languages: visible(p.languages, priv?.languages ?? "public", isOwner) ?? [],
-      interests: visible(p.interests, priv?.interests ?? "public", isOwner) ?? [],
+      languages: fieldVisible(p.languages, priv?.languages ?? "public", access) ?? [],
+      interests: fieldVisible(p.interests, priv?.interests ?? "public", access) ?? [],
       intentions: intentions ?? [],
-      favoriteElements: isOwner ? p.favoriteElements : p.favoriteElements,
+      favoriteElements: access.isOwner ? p.favoriteElements : [],
       relationKind:
         viewerType && typeCode ? relationOf(viewerType as TimCode, typeCode as TimCode).kind : null,
     };

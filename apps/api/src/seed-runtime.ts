@@ -1,5 +1,6 @@
 import { QUESTIONS, TIM_LIST } from "@socion/domain";
 import * as argon2 from "argon2";
+import { randomBytes } from "node:crypto";
 import type { PrismaService } from "./prisma/prisma.service";
 
 const BIOS: Record<string, { name: string; username: string; bio: string; interests: string[]; languages: string[] }> = {
@@ -139,11 +140,25 @@ export async function seedQuestionsAndDemo(prisma: PrismaService) {
     });
   }
 
-  if (process.env.SEED_DEMO_PROFILES === "false") return;
+  const allowSampleDirectory = process.env.SEED_DEMO_PROFILES !== "false";
+
+  const demoUsers = await prisma.user.findMany({
+    where: { profile: { isDemo: true } },
+    select: { id: true },
+  });
+  if (demoUsers.length > 0) {
+    const lockedHash = await argon2.hash(randomBytes(32).toString("hex"));
+    await prisma.user.updateMany({
+      where: { id: { in: demoUsers.map((user) => user.id) } },
+      data: { passwordHash: lockedHash },
+    });
+  }
+
+  if (!allowSampleDirectory) return;
   const existing = await prisma.profile.count({ where: { isDemo: true } });
   if (existing >= 16) return;
 
-  const passwordHash = await argon2.hash("DemoPass123");
+  const sampleHash = await argon2.hash(randomBytes(32).toString("hex"));
   for (const tim of TIM_LIST) {
     const demo = BIOS[tim.code];
     const email = `${demo.username}@demo.socion`;
@@ -152,9 +167,9 @@ export async function seedQuestionsAndDemo(prisma: PrismaService) {
     await prisma.user.create({
       data: {
         email,
-        passwordHash,
+        passwordHash: sampleHash,
         dateOfBirth: new Date("1994-04-12"),
-        emailVerifiedAt: new Date(),
+        emailVerifiedAt: null,
         profile: {
           create: {
             username: demo.username,

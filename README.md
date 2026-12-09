@@ -19,7 +19,7 @@ Feeds, DMs, communities, maps, and dating UI are intentionally absent.
 pnpm workspace:
 
 - `apps/web` — Next.js App Router
-- `apps/api` — NestJS REST (`/api/v1`), Swagger at `/api/docs`
+- `apps/api` — NestJS REST (`/api/v1`)
 - `packages/domain` — TIM catalog, ITR matrix, question bank, scoring
 - `packages/types` — shared Zod contracts
 
@@ -44,13 +44,10 @@ pnpm dev
 
 `pnpm start` runs a production-style pair (migrate, API, then Next) after `pnpm build`.
 
-## Demo members
+## Sample directory members
 
-Sixteen sample profiles are seeded on API boot (`SEED_DEMO_PROFILES=true`). Password for all of them:
-
-`DemoPass123`
-
-Example: `nia_ile@demo.socion`.
+Optional sample profiles (`SEED_DEMO_PROFILES=true`, set `false` to skip) fill the people
+directory. They use unguessable passwords and cannot sign in.
 
 ## Tests
 

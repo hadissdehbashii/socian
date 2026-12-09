@@ -23,7 +23,7 @@ export default function RegisterPage() {
     setPending(true);
     const form = new FormData(e.currentTarget);
     try {
-      await api("/auth/register", {
+      const created = await api<{ needsEmailVerification?: boolean }>("/auth/register", {
         method: "POST",
         body: JSON.stringify({
           email: String(form.get("email") || ""),
@@ -34,7 +34,7 @@ export default function RegisterPage() {
         }),
       });
       await qc.invalidateQueries({ queryKey: ["me"] });
-      router.push("/assessment");
+      router.push(created.needsEmailVerification ? "/verify" : "/assessment");
       router.refresh();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not create the account.");

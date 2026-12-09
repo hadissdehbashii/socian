@@ -18,14 +18,16 @@ async function bootstrap() {
   });
   app.setGlobalPrefix("api/v1");
 
-  const swagger = new DocumentBuilder()
-    .setTitle("Socion API")
-    .setDescription("Classical Model A discovery platform")
-    .setVersion("0.1.0")
-    .build();
-  SwaggerModule.setup("api/docs", app, SwaggerModule.createDocument(app, swagger), {
-    useGlobalPrefix: false,
-  });
+  if (process.env.ENABLE_SWAGGER === "true" && process.env.NODE_ENV !== "production") {
+    const swagger = new DocumentBuilder()
+      .setTitle("Socion API")
+      .setDescription("Classical Model A discovery platform")
+      .setVersion("0.1.0")
+      .build();
+    SwaggerModule.setup("api/docs", app, SwaggerModule.createDocument(app, swagger), {
+      useGlobalPrefix: false,
+    });
+  }
 
   const prisma = app.get(PrismaService);
   await seedQuestionsAndDemo(prisma);

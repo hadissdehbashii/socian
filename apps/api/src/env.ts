@@ -18,3 +18,15 @@ process.env.JWT_REFRESH_SECRET = derivedSecret("JWT_REFRESH_SECRET");
 if (!process.env.COOKIE_SECURE) {
   process.env.COOKIE_SECURE = process.env.NODE_ENV === "production" ? "true" : "false";
 }
+if (process.env.NODE_ENV === "production") {
+  const placeholders = new Set([
+    "change-me-access-secret-32chars-min",
+    "change-me-refresh-secret-32chars-min",
+  ]);
+  if (
+    placeholders.has(process.env.JWT_ACCESS_SECRET) ||
+    placeholders.has(process.env.JWT_REFRESH_SECRET)
+  ) {
+    throw new Error("Replace JWT_ACCESS_SECRET and JWT_REFRESH_SECRET before running in production.");
+  }
+}

@@ -9,6 +9,7 @@ import * as argon2 from "argon2";
 import { createHash, randomBytes } from "node:crypto";
 import type { Request, Response } from "express";
 import { PrismaService } from "../prisma/prisma.service";
+import { skipEmailVerification } from "./email-verify";
 
 const ACCESS = "socion_access";
 const REFRESH = "socion_refresh";
@@ -97,13 +98,12 @@ export class AuthService {
     if (taken) throw new BadRequestException("That username is taken.");
 
     const passwordHash = await argon2.hash(input.password);
-    const skipVerify = process.env.EMAIL_DELIVERY !== "smtp";
     const user = await this.prisma.user.create({
       data: {
         email,
         passwordHash,
         dateOfBirth: dob,
-        emailVerifiedAt: skipVerify ? new Date() : null,
+        emailVerifiedAt: skipEmailVerification() ? new Date() : null,
         profile: {
           create: {
             username,
@@ -117,10 +117,16 @@ export class AuthService {
     await this.prisma.auditLog.create({
       data: { userId: user.id, action: "register" },
     });
+    if (!skipEmailVerification()) {
+      return {
+        user: this.publicUser(user),
+        needsEmailVerification: true,
+      };
+    }
     const access = this.signAccess(user);
     const refresh = await this.issueRefresh(user.id, userAgent);
     this.setAuthCookies(res, access, refresh.raw);
-    return { user: this.publicUser(user) };
+    return { user: this.publicUser(user), needsEmailVerification: false };
   }
 
   async login(email: string, password: string, res: Response, userAgent?: string) {
@@ -128,9 +134,14 @@ export class AuthService {
       where: { email: email.trim().toLowerCase() },
       include: { profile: true },
     });
-    if (!user || user.deletedAt) throw new UnauthorizedException("Email or password is wrong.");
+    if (!user || user.deletedAt || user.profile?.isDemo) {
+      throw new UnauthorizedException("Email or password is wrong.");
+    }
     const ok = await argon2.verify(user.passwordHash, password);
     if (!ok) throw new UnauthorizedException("Email or password is wrong.");
+    if (!user.emailVerifiedAt && !skipEmailVerification()) {
+      throw new ForbiddenException("Verify your email before signing in.");
+    }
     const access = this.signAccess(user);
     const refresh = await this.issueRefresh(user.id, userAgent);
     this.setAuthCookies(res, access, refresh.raw);

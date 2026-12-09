@@ -68,7 +68,7 @@ export default function LoginPage() {
         <Link href="/register" className="text-gilt">
           Create an account
         </Link>
-        . Demo members use password <code className="text-paper">DemoPass123</code>.
+        . Sample directory members cannot sign in.
       </p>
       <Suspense>
         <LoginForm />
